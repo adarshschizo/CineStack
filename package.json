@@ -1,0 +1,13 @@
+{
+  "name": "videolibrarymanagement",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "concurrently \"npm --prefix apps/api run dev\" \"npm --prefix apps/web run dev\"",
+    "build": "npm --prefix apps/api run build && npm --prefix apps/web run build",
+    "test": "npm --prefix apps/api run test"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

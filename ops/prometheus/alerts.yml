@@ -1,0 +1,32 @@
+groups:
+  - name: vlms.rules
+    rules:
+      - alert: VLMSHighApi5xxRate
+        expr: |
+          sum(rate(vlms_http_request_errors_total[5m]))
+            / clamp_min(sum(rate(vlms_http_requests_total[5m])), 1) > 0.05
+        for: 10m
+        labels:
+          severity: page
+        annotations:
+          summary: VLMS API 5xx error rate is elevated
+          description: More than 5% of API requests are returning 5xx responses over the last 10 minutes.
+
+      - alert: VLMSProcessingQueueBacklog
+        expr: vlms_processing_queue_depth{status="queued"} > 10
+        for: 15m
+        labels:
+          severity: warn
+        annotations:
+          summary: VLMS processing queue backlog detected
+          description: More than 10 processing jobs are queued for 15 minutes or longer.
+
+      - alert: VLMSProcessingFailureSpike
+        expr: |
+          increase(vlms_processing_jobs_total{outcome="failed"}[15m]) > 3
+        for: 15m
+        labels:
+          severity: page
+        annotations:
+          summary: VLMS processing failures are spiking
+          description: More than 3 processing jobs have failed in the last 15 minutes.

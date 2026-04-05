@@ -1,0 +1,42 @@
+services:
+  api:
+    image: ghcr.io/${IMAGE_NAMESPACE:-your-org/your-repo}/api:latest
+    restart: unless-stopped
+    environment:
+      PORT: 4000
+      HOST: 0.0.0.0
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
+      VLMS_DATA_DIR: /app/data
+      VLMS_DB_PATH: /app/data/library.db
+      VLMS_MEDIA_STORAGE_DRIVER: ${VLMS_MEDIA_STORAGE_DRIVER:-local}
+      VLMS_MEDIA_S3_BUCKET: ${VLMS_MEDIA_S3_BUCKET:-}
+      VLMS_MEDIA_S3_REGION: ${VLMS_MEDIA_S3_REGION:-us-east-1}
+      VLMS_MEDIA_S3_ENDPOINT: ${VLMS_MEDIA_S3_ENDPOINT:-}
+      VLMS_MEDIA_S3_ACCESS_KEY_ID: ${VLMS_MEDIA_S3_ACCESS_KEY_ID:-}
+      VLMS_MEDIA_S3_SECRET_ACCESS_KEY: ${VLMS_MEDIA_S3_SECRET_ACCESS_KEY:-}
+      VLMS_AUTH_SECRET: ${VLMS_AUTH_SECRET:-change-me}
+      VLMS_FFMPEG_PATH: ${VLMS_FFMPEG_PATH:-ffmpeg}
+      VLMS_PROCESSING_MAX_ATTEMPTS: ${VLMS_PROCESSING_MAX_ATTEMPTS:-3}
+      VLMS_PROCESSING_SIMULATE: ${VLMS_PROCESSING_SIMULATE:-false}
+    volumes:
+      - vlms_api_data:/app/data
+    ports:
+      - '4000:4000'
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  web:
+    image: ghcr.io/${IMAGE_NAMESPACE:-your-org/your-repo}/web:latest
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - '8080:80'
+
+volumes:
+  vlms_api_data:
